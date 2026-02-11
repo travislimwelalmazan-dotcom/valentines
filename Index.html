@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Bianca</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #ffe6f0, #ffd6e0);
+    font-family: 'Courier New', cursive;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Background Music Hidden */
+iframe {
+    display: none;
+}
+
+/* Falling Hearts */
+.heart {
+    position: fixed;
+    top: -10px;
+    pointer-events: none;
+    animation: fall linear forwards;
+    color: #ff6f91;
+}
+
+@keyframes fall {
+    to { transform: translateY(110vh); }
+}
+
+/* Container */
+.container {
+    width: 95%;
+    max-width: 400px;
+    text-align: center;
+}
+
+/* Envelope */
+.envelope {
+    width: 100%;
+    height: 200px;
+    background: #ff4f81;
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+.flap {
+    position: absolute;
+    width: 100%;
+    height: 100px;
+    background: #ff6f9f;
+    top: 0;
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    transition: transform 1s;
+    transform-origin: top;
+}
+
+.letter {
+    position: absolute;
+    width: 90%;
+    left: 5%;
+    background: #fffdf7;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+    top: 20px;
+    transform: translateY(120px);
+    transition: transform 1s;
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: left;
+    min-height: 220px;
+    white-space: pre-wrap;
+}
+
+/* Envelope open */
+.open .flap {
+    transform: rotateX(180deg);
+}
+
+.open .letter {
+    transform: translateY(-160px);
+}
+
+h2 {
+    text-align: center;
+    color: #ff4f81;
+}
+
+/* Flower */
+.flower {
+    width: 50px;
+    margin-top: 15px;
+    opacity: 0;
+    transform: scale(0);
+    transition: transform 2s ease-out, opacity 2s ease-out;
+    position: relative;
+}
+
+/* Sparkle effect */
+.sparkle {
+    position: absolute;
+    font-size: 12px;
+    opacity: 1;
+    color: #ff6f91;
+    pointer-events: none;
+    animation: sparkleMove 2s forwards;
+}
+
+@keyframes sparkleMove {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-50px) scale(1.5); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Background Music -->
+<iframe
+src="https://www.youtube.com/embed/GYXI1I28Rr8?autoplay=1&loop=1&playlist=GYXI1I28Rr8"
+allow="autoplay">
+</iframe>
+
+<div class="container">
+    <div class="envelope" onclick="openEnvelope()" id="envelope">
+        <div class="flap"></div>
+        <div class="letter" id="letter">
+            <h2>Bianca, will you be my Valentine?</h2>
+            <div id="typedText"></div>
+            <br>
+            <button onclick="showLetter(event)">Yes</button>
+            <button id="noBtn">No</button>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Red_Rose.svg/50px-Red_Rose.svg.png" class="flower" id="flower" alt="Flower">
+        </div>
+    </div>
+</div>
+
+<script>
+// ✍️ Letter text
+const letterMessage = `Hi baby, Happy Valentines Day! we’ve known each other for almost 3 years, and sadly we weren’t together during the past Valentines. For this Valentines, I hope you’re going to enjoy this day for yourself! I’m sorry if I can’t take you out to a proper date this time, but when the time comes, I’ll gladly take you out every night, because every night will be our date night! I love you so much baby!!!`;
+
+// Envelope opens
+function openEnvelope() {
+    document.getElementById("envelope").classList.add("open");
+}
+
+// Invitation popup buttons
+function showLetter(e) {
+    e.stopPropagation();
+    document.getElementById("typedText").innerHTML = '';
+    typeWriter(0);
+}
+
+// Typing animation
+function typeWriter(i) {
+    if (i < letterMessage.length) {
+        document.getElementById("typedText").innerHTML += letterMessage.charAt(i);
+        setTimeout(() => typeWriter(i + 1), 40);
+    } else {
+        // Bloom the flower
+        const flower = document.getElementById("flower");
+        flower.style.opacity = 1;
+        flower.style.transform = "scale(1)";
+        // Start sparkle effect
+        startSparkles(flower);
+    }
+}
+
+// No button runs away
+const noBtn = document.getElementById("noBtn");
+noBtn.addEventListener("touchstart", moveButton);
+noBtn.addEventListener("mouseover", moveButton);
+
+function moveButton() {
+    const letterDiv = document.getElementById("letter");
+    const maxX = letterDiv.clientWidth - noBtn.offsetWidth;
+    const maxY = letterDiv.clientHeight - noBtn.offsetHeight;
+    noBtn.style.position = "absolute";
+    noBtn.style.left = Math.random() * maxX + "px";
+    noBtn.style.top = Math.random() * maxY + "px";
+}
+
+// Falling hearts
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "♥";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (Math.random() * 15 + 15) + "px";
+    heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+}
+setInterval(createHeart, 400);
+
+// Sparkle effect
+function startSparkles(flower) {
+    const flowerRect = flower.getBoundingClientRect();
+    let count = 0;
+    const sparkleInterval = setInterval(() => {
+        if (count > 15) { clearInterval(sparkleInterval); return; }
+        const sparkle = document.createElement("div");
+        sparkle.classList.add("sparkle");
+        sparkle.style.left = (flowerRect.left + flowerRect.width / 2 + (Math.random() * 20 - 10)) + "px";
+        sparkle.style.top = (flowerRect.top + flowerRect.height / 2) + "px";
+        document.body.appendChild(sparkle);
+        setTimeout(() => sparkle.remove(), 2000);
+        count++;
+    }, 150);
+}
+</script>
+
+</body>
+</html>
